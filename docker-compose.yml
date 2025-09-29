@@ -1,0 +1,47 @@
+version: "3.8"
+services:
+  db:
+    image: postgis/postgis:15-3.4
+    environment:
+      POSTGRES_DB: siata
+      POSTGRES_USER: siata_user
+      POSTGRES_PASSWORD: siata_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  etl:
+    build: ./etl
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: siata
+      DB_USER: siata_user
+      DB_PASS: siata_pass
+      SIATA_AIR_URL: https://siata.gov.co/EntregaData1/Datos_SIATA_Aire_AQ_pm25_Last.json
+      SIATA_RAIN_URL: https://siata.gov.co/data/siata_app/Pluviometrica.json
+    volumes:
+      - ./etl:/app
+    command: ["python", "run_etl.py"]
+
+  dash:
+    build: ./dash
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: siata
+      DB_USER: siata_user
+      DB_PASS: siata_pass
+    ports:
+      - "8050:8050"
+    volumes:
+      - ./dash:/app
+
+volumes:
+  pgdata:
