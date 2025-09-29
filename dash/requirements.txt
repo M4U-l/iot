@@ -1,0 +1,8 @@
+dash==2.9.3
+pandas
+geopandas
+sqlalchemy
+psycopg2-binary
+folium
+flask
+jinja2
